@@ -162,10 +162,18 @@
   const btnConfirmNo = $("btn-confirm-no");
 
   const modalTicket = $("modal-ticket");
+  const ticketBadgeEl = $("ticket-badge");
+  const ticketSingleViewEl = $("ticket-single-view");
+  const ticketMultiViewEl = $("ticket-multi-view");
+  const ticketMultiHeadingEl = $("ticket-multi-heading");
+  const ticketPrizeListEl = $("ticket-prize-list");
   const ticketEmojiEl = $("ticket-emoji");
   const ticketPrizeNameEl = $("ticket-prize-name");
   const ticketPrizeNoteEl = $("ticket-prize-note");
   const ticketDateEl = $("ticket-date");
+  const ticketStatusEl = $("ticket-status");
+  const ticketSweetLineEl = $("ticket-sweet-line");
+  const btnChooseMore = $("btn-choose-more");
   const btnCopyPick = $("btn-copy-pick");
   const btnPlayAgain = $("btn-play-again");
 
@@ -260,7 +268,8 @@
   let lastFrameTime = null;
   let kissTapCount = 0;
   let pendingPickPrize = null;
-  let chosenPrize = null;
+  let chosenPrizes = [];
+  let bonusPickReason = "";
   let toastTimer = null;
 
   // ---------- Utilities ----------
@@ -379,17 +388,26 @@
   function renderShelf() {
     prizeShelfEl.innerHTML = "";
     const isPicking = gameState === "picking";
-    shelfHintEl.textContent = isPicking
-      ? "Tap your favorite gift to claim it! 💖"
-      : `${collectedPrizes.length} of ${REAL_PRIZE_TOTAL} collected`;
+    if (isPicking) {
+      shelfHintEl.textContent = bonusPickReason || "Tap your favorite gift to claim it! 💖";
+    } else {
+      shelfHintEl.textContent = `${collectedPrizes.length} of ${REAL_PRIZE_TOTAL} collected`;
+    }
+
+    const chosenIds = new Set(chosenPrizes.map((p) => p.id));
 
     for (let i = 0; i < REAL_PRIZE_TOTAL; i++) {
       const prize = collectedPrizes[i];
-      const slot = document.createElement(prize && isPicking ? "button" : "div");
+      const alreadyChosen = Boolean(prize && chosenIds.has(prize.id));
+      const canPickThis = Boolean(prize && isPicking && !alreadyChosen);
+      const slot = document.createElement(canPickThis ? "button" : "div");
       if (slot.tagName === "BUTTON") slot.type = "button";
 
       if (prize) {
-        slot.className = "shelf-slot filled" + (isPicking ? " pickable" : "");
+        slot.className =
+          "shelf-slot filled" +
+          (alreadyChosen ? " claimed" : "") +
+          (canPickThis ? " pickable" : "");
         const emojiEl = document.createElement("span");
         emojiEl.className = "slot-emoji";
         emojiEl.textContent = prize.emoji;
@@ -399,7 +417,14 @@
         slot.appendChild(emojiEl);
         slot.appendChild(labelEl);
 
-        if (isPicking) {
+        if (alreadyChosen) {
+          const pickedBadge = document.createElement("span");
+          pickedBadge.className = "slot-picked-badge";
+          pickedBadge.textContent = "Picked ✓";
+          slot.appendChild(pickedBadge);
+        }
+
+        if (canPickThis) {
           slot.addEventListener("click", () => openConfirmModal(prize));
         }
       } else {
@@ -665,10 +690,21 @@
   }
 
   // ---------- Final Pick & Claim Ticket ----------
+  function getBonusButtonLabel(count) {
+    if (count === 1) return "🥺 Choose 1 more if you forgive your bf";
+    if (count === 2) return "💋 Choose 1 more for a kiss";
+    if (count === 3) return "😘 Choose 1 more for one more kiss";
+    if (count === 4) return "💋 One more gift for another kiss?";
+    if (count === 5) return "🥰 Greedy! One more for another kiss";
+    return "✨ Last one! Take it for one more kiss 💋";
+  }
+
   function openConfirmModal(prize) {
     pendingPickPrize = prize;
     confirmEmojiEl.textContent = prize.emoji;
-    confirmTitleEl.textContent = `Lock in "${prize.name}"?`;
+    const nth = chosenPrizes.length + 1;
+    confirmTitleEl.textContent =
+      nth === 1 ? `Lock in "${prize.name}"?` : `Add "${prize.name}" as pick #${nth}?`;
     confirmDescEl.textContent = prize.note;
     modalConfirm.classList.remove("hidden");
   }
@@ -678,31 +714,110 @@
     modalConfirm.classList.add("hidden");
   }
 
+  function renderTicketModal() {
+    const count = chosenPrizes.length;
+    const isSingle = count === 1;
+
+    ticketSingleViewEl.classList.toggle("hidden", !isSingle);
+    ticketMultiViewEl.classList.toggle("hidden", isSingle);
+    ticketDateEl.textContent = formatToday();
+
+    if (isSingle) {
+      const only = chosenPrizes[0];
+      ticketBadgeEl.textContent = "OFFICIAL WINNER";
+      ticketEmojiEl.textContent = only.emoji;
+      ticketPrizeNameEl.textContent = only.name;
+      ticketPrizeNoteEl.textContent = only.note;
+      ticketStatusEl.textContent = "REDEEMABLE ♥";
+      ticketSweetLineEl.textContent =
+        "Rigged with love & won fair and square. Screenshot or send this ticket to claim your gift! 💖";
+      btnCopyPick.textContent = "📋 Copy My Pick";
+    } else {
+      ticketBadgeEl.textContent = `${count} GIFTS CLAIMED`;
+      ticketMultiHeadingEl.textContent =
+        count >= REAL_PRIZE_TOTAL ? "You Claimed Everything! 🎉" : `Your ${count} Claimed Gifts`;
+      ticketPrizeListEl.innerHTML = "";
+      chosenPrizes.forEach((p, idx) => {
+        const li = document.createElement("li");
+        li.className = "ticket-prize-item";
+        li.innerHTML = `<span class="t-num">#${idx + 1}</span><span class="t-emoji">${p.emoji}</span><span></span>`;
+        li.lastElementChild.textContent = p.name;
+        ticketPrizeListEl.appendChild(li);
+      });
+
+      const kissesOwed = Math.max(0, count - 2);
+      ticketStatusEl.textContent =
+        kissesOwed === 0
+          ? "BF FORGIVEN ♥"
+          : `FORGIVEN + ${kissesOwed} KISS${kissesOwed > 1 ? "ES" : ""} 💋`;
+
+      ticketSweetLineEl.textContent =
+        count >= REAL_PRIZE_TOTAL
+          ? "Okay fine, you literally won EVERYTHING! Screenshot or send this ticket to claim all 7! 💖"
+          : "Rigged with love & extra sweet deals. Screenshot or send this ticket to claim your gifts! 💖";
+      btnCopyPick.textContent = "📋 Copy My Picks";
+    }
+
+    const canChooseMore = count < REAL_PRIZE_TOTAL;
+    btnChooseMore.classList.toggle("hidden", !canChooseMore);
+    if (canChooseMore) {
+      btnChooseMore.textContent = getBonusButtonLabel(count);
+    }
+  }
+
   function confirmFinalPick() {
     if (!pendingPickPrize) return;
-    chosenPrize = pendingPickPrize;
+    chosenPrizes.push(pendingPickPrize);
+    pendingPickPrize = null;
     modalConfirm.classList.add("hidden");
     gameState = "finished";
 
-    ticketEmojiEl.textContent = chosenPrize.emoji;
-    ticketPrizeNameEl.textContent = chosenPrize.name;
-    ticketPrizeNoteEl.textContent = chosenPrize.note;
-    ticketDateEl.textContent = formatToday();
-    btnCopyPick.textContent = "📋 Copy My Pick";
-
+    renderShelf();
+    renderTicketModal();
     modalTicket.classList.remove("hidden");
     AudioFX.playWin();
     launchConfetti();
   }
 
+  function handleChooseMore() {
+    if (chosenPrizes.length >= REAL_PRIZE_TOTAL) return;
+    const isForgiveStep = chosenPrizes.length === 1;
+
+    AudioFX.playKiss();
+    spawnFloatingKisses(btnChooseMore);
+
+    bonusPickReason = isForgiveStep
+      ? "BF forgiven! Tap 1 more gift from the shelf 💖"
+      : "Kiss accepted! Tap 1 more gift from the shelf 💋";
+    pickBannerEl.textContent = isForgiveStep
+      ? "💖 BF forgiven! Tap 1 more gift from the shelf below 💖"
+      : "💋 Kiss accepted! Tap 1 more gift from the shelf below 💋";
+
+    modalTicket.classList.add("hidden");
+    gameState = "picking";
+    renderHUD();
+    renderShelf();
+    prizeShelfEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   async function handleCopyPick() {
-    if (!chosenPrize) return;
+    if (chosenPrizes.length === 0) return;
+    const lines = chosenPrizes.map((p, i) => `${i + 1}. ${p.emoji} ${p.name}`).join("\n");
+    const kissesOwed = Math.max(0, chosenPrizes.length - 2);
+    const dealNote =
+      chosenPrizes.length === 1
+        ? "Won fair and square — ready to claim! 💖"
+        : kissesOwed === 0
+          ? "BF officially forgiven — ready to claim! 💖"
+          : `BF forgiven + ${kissesOwed} kiss${kissesOwed > 1 ? "es" : ""} owed — ready to claim! 💋💖`;
+
     const text =
       `🎟️ Mystery Claw Claim Ticket!\n` +
-      `My Pick: ${chosenPrize.emoji} ${chosenPrize.name}\n` +
+      `${chosenPrizes.length === 1 ? "My Pick" : "My Picks"}:\n${lines}\n` +
       `Date: ${formatToday()}\n` +
-      `Won fair and square — ready to claim! 💖`;
+      `${dealNote}`;
 
+    const origLabel = chosenPrizes.length === 1 ? "📋 Copy My Pick" : "📋 Copy My Picks";
     try {
       await navigator.clipboard.writeText(text);
       btnCopyPick.textContent = "Copied! 💖";
@@ -710,7 +825,7 @@
       window.prompt("Copy your claim ticket:", text);
     }
     setTimeout(() => {
-      btnCopyPick.textContent = "📋 Copy My Pick";
+      btnCopyPick.textContent = origLabel;
     }, 2200);
   }
 
@@ -808,7 +923,9 @@
     gameState = "idle";
     kissTapCount = 0;
     pendingPickPrize = null;
-    chosenPrize = null;
+    chosenPrizes = [];
+    bonusPickReason = "";
+    pickBannerEl.textContent = "✨ All 7 unlocked! Tap your favorite prize on the shelf below ✨";
 
     const stagedItems = buildStagedDeck();
     revealQueue = [...stagedItems];
@@ -859,6 +976,7 @@
   btnConfirmYes.addEventListener("click", confirmFinalPick);
   btnConfirmNo.addEventListener("click", closeConfirmModal);
 
+  btnChooseMore.addEventListener("click", handleChooseMore);
   btnCopyPick.addEventListener("click", handleCopyPick);
   btnPlayAgain.addEventListener("click", initGame);
 

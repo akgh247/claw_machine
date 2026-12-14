@@ -689,6 +689,25 @@ html, body {
   border-color: var(--pink-deep);
 }
 
+.shelf-slot.claimed {
+  border-style: solid;
+  border-color: var(--mint-dark);
+  background: linear-gradient(180deg, #ffffff 0%, #e7fbf4 100%);
+  box-shadow: 0 3px 8px rgba(69, 196, 158, 0.18);
+  opacity: 0.92;
+  position: relative;
+}
+
+.slot-picked-badge {
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #16654e;
+  background: #bdf4e0;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
 @keyframes pickPulse {
   0%, 100% { box-shadow: 0 4px 12px rgba(217, 75, 125, 0.18); }
   50% { box-shadow: 0 6px 18px rgba(217, 75, 125, 0.38); }
@@ -884,6 +903,64 @@ html, body {
   background: rgba(255, 255, 255, 0.9);
   color: var(--pink-deep);
   border: 2px solid #ffd1e2;
+}
+
+.btn-bonus {
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  border-radius: 16px;
+  padding: 13px 16px;
+  cursor: pointer;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(180deg, #ffe785 0%, #ffc84a 100%);
+  color: #6b3b12;
+  box-shadow: 0 5px 0 #d5931c;
+  transition: transform 0.08s ease;
+}
+
+.btn-bonus:active {
+  transform: scale(0.97);
+}
+
+.ticket-multi-view {
+  margin-bottom: 4px;
+}
+
+.ticket-prize-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.ticket-prize-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff5f9;
+  border: 1.5px solid #ffd6e6;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.ticket-prize-item .t-num {
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.78rem;
+  color: var(--pink-deep);
+  min-width: 18px;
+}
+
+.ticket-prize-item .t-emoji {
+  font-size: 1.15rem;
 }
 
 .confirm-actions {

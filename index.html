@@ -164,10 +164,16 @@
         <div class="ticket-top-strip">★ MYSTERY CLAW CLAIM TICKET ★</div>
 
         <div class="ticket-body">
-          <div class="ticket-badge">OFFICIAL WINNER</div>
-          <div id="ticket-emoji" class="ticket-emoji">💍</div>
-          <h2 id="ticket-prize-name" class="ticket-prize">Jewellery</h2>
-          <p id="ticket-prize-note" class="ticket-note">Something shiny just for you!</p>
+          <div class="ticket-badge" id="ticket-badge">OFFICIAL WINNER</div>
+          <div id="ticket-single-view">
+            <div id="ticket-emoji" class="ticket-emoji">💍</div>
+            <h2 id="ticket-prize-name" class="ticket-prize">Jewellery</h2>
+            <p id="ticket-prize-note" class="ticket-note">Something shiny just for you!</p>
+          </div>
+          <div id="ticket-multi-view" class="ticket-multi-view hidden">
+            <h2 id="ticket-multi-heading" class="ticket-prize">Your Claimed Gifts</h2>
+            <ul id="ticket-prize-list" class="ticket-prize-list"></ul>
+          </div>
 
           <div class="ticket-divider" aria-hidden="true"></div>
 
@@ -178,11 +184,11 @@
             </div>
             <div>
               <span class="meta-label">STATUS</span>
-              <strong>REDEEMABLE ♥</strong>
+              <strong id="ticket-status">REDEEMABLE ♥</strong>
             </div>
           </div>
 
-          <p class="ticket-sweet-line">
+          <p id="ticket-sweet-line" class="ticket-sweet-line">
             Rigged with love &amp; won fair and square. Screenshot or send this ticket to claim your gift! 💖
           </p>
         </div>
@@ -193,6 +199,7 @@
       </div>
 
       <div class="ticket-actions">
+        <button id="btn-choose-more" class="btn-bonus btn-block" type="button">🥺 Choose 1 more if you forgive your bf</button>
         <button id="btn-copy-pick" class="btn-primary btn-block" type="button">📋 Copy My Pick</button>
         <button id="btn-play-again" class="btn-ghost-light btn-block" type="button">Play Again</button>
       </div>
