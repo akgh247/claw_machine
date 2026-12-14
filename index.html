@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mystery Claw Machine ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Floating Kisses & Confetti Layers -->
+  <div id="kiss-layer" class="kiss-layer" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-wrap">
+    <!-- Arcade Cabinet -->
+    <section class="cabinet" aria-label="Mystery Claw Machine">
+      <!-- Marquee Top -->
+      <header class="marquee">
+        <div class="marquee-lights" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <h1 class="marquee-title">★ MYSTERY CLAW ★</h1>
+        <p class="marquee-sub">Catch all 7 prizes &amp; pick your favorite!</p>
+      </header>
+
+      <!-- Status HUD Bar -->
+      <div class="hud-bar">
+        <button id="hud-coins-btn" class="hud-pill hud-coins" type="button" title="Your coins">
+          <span class="coin-icon">🪙</span>
+          <span id="coin-count">3</span>
+          <span class="hud-label">coins</span>
+        </button>
+
+        <div class="hud-pill hud-progress">
+          <span>🎁</span>
+          <span id="collected-count">0</span><span>/7</span>
+        </div>
+
+        <button id="btn-mute" class="hud-pill hud-mute" type="button" aria-label="Toggle sound">
+          <span id="mute-icon">🔊</span>
+        </button>
+      </div>
+
+      <!-- Glass Playfield -->
+      <div class="glass-frame">
+        <div id="stage" class="stage">
+          <!-- Cute Tilted Glass Stickers -->
+          <div class="glass-sticker sticker-left" aria-hidden="true">100% WIN RATE</div>
+          <div class="glass-sticker sticker-right" aria-hidden="true">RIGGED WITH LOVE</div>
+
+          <!-- Top Rail -->
+          <div class="top-rail" aria-hidden="true"></div>
+
+          <!-- Claw Assembly -->
+          <div id="claw-assembly" class="claw-assembly" aria-hidden="true">
+            <div class="claw-carriage"></div>
+            <div id="claw-cable" class="claw-cable"></div>
+            <div id="claw-head" class="claw-head">
+              <div class="claw-hub"></div>
+              <div class="prong prong-left"></div>
+              <div class="prong prong-right"></div>
+              <div id="held-capsule-slot" class="held-capsule-slot"></div>
+            </div>
+          </div>
+
+          <!-- Prize Chute -->
+          <div class="prize-chute" aria-hidden="true">
+            <div class="chute-rim"></div>
+            <div class="chute-label">PRIZE</div>
+          </div>
+
+          <!-- Capsule Pile Container -->
+          <div id="capsules-layer" class="capsules-layer"></div>
+
+          <!-- Floor Cushion -->
+          <div class="stage-floor" aria-hidden="true"></div>
+
+          <!-- Subtle Glass Glare -->
+          <div class="glass-glare" aria-hidden="true"></div>
+
+          <!-- Status Toast Inside Glass (e.g. Missed!) -->
+          <div id="stage-toast" class="stage-toast hidden" role="status"></div>
+        </div>
+      </div>
+
+      <!-- Control Deck -->
+      <div class="control-deck">
+        <button id="btn-drop" class="btn-drop" type="button">
+          <span class="btn-drop-main">DROP CLAW</span>
+          <span class="btn-drop-sub" id="btn-drop-sub">1 coin per drop</span>
+        </button>
+        <div id="pick-banner" class="pick-banner hidden">
+          ✨ All 7 unlocked! Tap your favorite prize on the shelf below ✨
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-Slot Prize Shelf -->
+    <section class="shelf-section" aria-label="Prize Shelf">
+      <div class="shelf-header">
+        <h2>Prize Shelf</h2>
+        <span id="shelf-hint" class="shelf-hint">Collect all 7 to choose your gift</span>
+      </div>
+      <div id="prize-shelf" class="prize-shelf"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Capsule Reveal -->
+  <div id="modal-reveal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+    <div class="modal-card reveal-card">
+      <div id="reveal-capsule-anim" class="reveal-emoji-wrap">
+        <span id="reveal-emoji" class="reveal-emoji">🎁</span>
+      </div>
+      <div id="reveal-tag" class="modal-tag">YOU CAUGHT</div>
+      <h3 id="reveal-title" class="modal-title">Prize Name</h3>
+      <p id="reveal-desc" class="modal-desc">Cute message here!</p>
+      <button id="btn-reveal-ok" class="btn-primary btn-block" type="button">Yay! Keep Playing</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Out of Coins / Virtual Kiss Refill -->
+  <div id="modal-coins" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coins-title">
+    <div class="modal-card coins-card">
+      <div class="modal-emoji-top">🪙</div>
+      <h3 id="coins-title" class="modal-title">Out of Coins!</h3>
+      <p id="kiss-message" class="modal-desc">Send a virtual kiss to refill your coins 💕</p>
+
+      <div class="modal-coin-tally">
+        Coins now: <strong id="modal-coin-count">0</strong> 🪙
+      </div>
+
+      <button id="btn-send-kiss" class="btn-kiss btn-block" type="button">
+        Send Virtual Kiss 💋
+      </button>
+
+      <button id="btn-coins-back" class="btn-secondary btn-block" type="button" disabled>
+        Back to Machine
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Confirm Final Pick -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <div class="modal-tag">FINAL PICK</div>
+      <div id="confirm-emoji" class="confirm-emoji">💍</div>
+      <h3 id="confirm-title" class="modal-title">Lock in this gift?</h3>
+      <p id="confirm-desc" class="modal-desc">Make sure it's your absolute favorite!</p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-yes" class="btn-primary btn-block" type="button">Yes, That's My Pick! 💖</button>
+        <button id="btn-confirm-no" class="btn-ghost btn-block" type="button">Wait, let me look again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Celebratory Claim Ticket / Receipt -->
+  <div id="modal-ticket" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ticket-prize-name">
+    <div class="ticket-wrap">
+      <div class="claim-ticket" id="claim-ticket">
+        <div class="ticket-top-strip">★ MYSTERY CLAW CLAIM TICKET ★</div>
+
+        <div class="ticket-body">
+          <div class="ticket-badge">OFFICIAL WINNER</div>
+          <div id="ticket-emoji" class="ticket-emoji">💍</div>
+          <h2 id="ticket-prize-name" class="ticket-prize">Jewellery</h2>
+          <p id="ticket-prize-note" class="ticket-note">Something shiny just for you!</p>
+
+          <div class="ticket-divider" aria-hidden="true"></div>
+
+          <div class="ticket-meta">
+            <div>
+              <span class="meta-label">DATE WON</span>
+              <strong id="ticket-date">December 14, 2026</strong>
+            </div>
+            <div>
+              <span class="meta-label">STATUS</span>
+              <strong>REDEEMABLE ♥</strong>
+            </div>
+          </div>
+
+          <p class="ticket-sweet-line">
+            Rigged with love &amp; won fair and square. Screenshot or send this ticket to claim your gift! 💖
+          </p>
+        </div>
+
+        <div class="ticket-footer-code" aria-hidden="true">
+          ♥ 100% WIN RATE • MADE WITH LOVE ♥
+        </div>
+      </div>
+
+      <div class="ticket-actions">
+        <button id="btn-copy-pick" class="btn-primary btn-block" type="button">📋 Copy My Pick</button>
+        <button id="btn-play-again" class="btn-ghost-light btn-block" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
